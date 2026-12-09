@@ -1,0 +1,3 @@
+# Candidatura BR - dependências
+selenium>=4.20      # controla o Chrome (baixa o driver certo sozinho)
+flask>=3.0          # painel no navegador

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu perfil · Candidatura BR</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--tx:#1c1e21;--tx2:#5f6670;--line:#e3e6ea;--azul:#0a66c2;--azul2:#e8f1fb;--verde:#1f8a4c;--verde2:#e5f5ec;--verm:#c0392b}
+  @media (prefers-color-scheme: dark){:root{--bg:#16181c;--card:#1f2228;--tx:#e9eaec;--tx2:#a0a6af;--line:#2f333a;--azul:#5aa2ef;--azul2:#1b2b3d;--verde:#4cc283;--verde2:#173226;--verm:#f07a6e}}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column}
+  header{background:var(--card);border-bottom:1px solid var(--line)}
+  .topo{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+  .topo h1{font-size:18px;margin:0;flex:1}
+  .topo a{color:var(--azul);text-decoration:none;font-weight:600;font-size:15px}
+  .barra{height:6px;background:var(--line)} .barra i{display:block;height:100%;background:var(--azul);width:0;transition:width .25s}
+  main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:28px 20px 40px}
+  .secao{color:var(--azul);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+  .cont{color:var(--tx2);font-size:13px;float:right}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  h2{font-size:24px;line-height:1.3;margin:0 0 6px}
+  .ajuda{color:var(--tx2);margin:0 0 20px;font-size:15px}
+  input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul)}
+  textarea{min-height:140px;resize:vertical}
+  .opcoes{display:flex;flex-wrap:wrap;gap:10px}
+  .op{border:1.5px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:12px 18px;cursor:pointer;font:inherit;min-width:110px}
+  .op.sel{border-color:var(--azul);background:var(--azul2);color:var(--azul);font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .tag{background:var(--azul2);color:var(--azul);border-radius:999px;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+  .tag button{border:0;background:none;color:inherit;cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+  .linha{display:grid;grid-template-columns:1fr 120px 40px;gap:8px;margin-bottom:8px}
+  .linha button{border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;color:var(--verm);font-size:18px}
+  .mais{border:1.5px dashed var(--line);background:none;color:var(--azul);border-radius:10px;padding:10px;width:100%;cursor:pointer;font:inherit;font-weight:600}
+  .arquivo{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;cursor:pointer}
+  .arquivo:hover{border-color:var(--azul)} .arquivo b{color:var(--azul)}
+  .ok{color:var(--verde);font-weight:600;margin-top:12px}
+  nav{display:flex;gap:10px;margin-top:22px;align-items:center}
+  nav .esp{flex:1}
+  .btn{font:inherit;font-weight:600;border-radius:10px;padding:12px 22px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--tx)}
+  .btn.pri{background:var(--azul);border-color:var(--azul);color:#fff}
+  .btn.verde{background:var(--verde);border-color:var(--verde);color:#fff}
+  .btn.link{border:0;background:none;color:var(--tx2);padding:12px 8px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .salvo{color:var(--verde);font-size:13px;opacity:0;transition:.2s} .salvo.on{opacity:1}
+  .erro{color:var(--verm);font-size:14px;margin-top:10px;min-height:1em}
+  .resumo{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:14px;margin:18px 0}
+  .resumo div{border-bottom:1px solid var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:10px}
+  .resumo span{color:var(--tx2)} .resumo b{text-align:right;font-weight:600;word-break:break-word}
+  .resumo a{color:var(--azul);cursor:pointer}
+  @media (max-width:600px){.resumo{grid-template-columns:1fr}.card{padding:20px}h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topo"><h1>Meu perfil</h1><span class="salvo" id="salvo">✔ salvo</span><a href="/">Início</a></div>
+  <div class="barra"><i id="progresso"></i></div>
+</header>
+<main>
+  <div class="secao"><span id="secao"></span><span class="cont" id="cont"></span></div>
+  <div class="card" id="card"></div>
+</main>
+
+<script>
+(function(){
+  const SN = ["Sim","Não"];
+  const NIVEIS = ["Nenhum","Básico","Intermediário","Avançado","Fluente","Nativo"];
+  const RECUSA = "Prefiro não informar";
+  const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+  const ESCOL = ["Ensino médio completo","Técnico","Superior incompleto","Superior completo","Pós-graduação","Mestrado","Doutorado"];
+
+  // Cada pergunta: id (campo; "a.b" = dentro de um grupo), texto, tipo, opções, ajuda, opcional, mostrar(se)
+  const P = [
+    {s:"Você", id:"nome_completo", t:"Qual é o seu nome completo?", tipo:"texto"},
+    {s:"Você", id:"email", t:"Qual e-mail os recrutadores devem usar?", tipo:"email"},
+    {s:"Você", id:"telefone", t:"Qual é o seu celular com DDD?", tipo:"texto", ph:"(11) 91234-5678"},
+    {s:"Você", id:"cidade", t:"Em que cidade você mora?", tipo:"texto"},
+    {s:"Você", id:"estado", t:"E o estado?", tipo:"select", ops:UFS},
+    {s:"Você", id:"linkedin", t:"Qual é o link do seu perfil no LinkedIn?", tipo:"texto", ph:"https://www.linkedin.com/in/...", opcional:true},
+    {s:"Você", id:"portfolio", t:"Tem portfólio ou GitHub? Cole o link.", tipo:"texto", opcional:true},
+
+    {s:"LinkedIn", id:"linkedin_email", t:"Com qual e-mail você entra no LinkedIn?", tipo:"email", ajuda:"O robô usa para fazer login. Fica salvo só neste computador."},
+    {s:"LinkedIn", id:"linkedin_senha", t:"Qual é a sua senha do LinkedIn?", tipo:"senha", ajuda:"Fica salva só neste computador e não é enviada para nenhum lugar além do próprio LinkedIn."},
+    {s:"Busca", id:"cargos_buscados", t:"Para quais cargos o robô deve se candidatar?", tipo:"tags", ph:"Ex.: Analista de Dados", ajuda:"Escreva um cargo e aperte Enter. Pode colocar vários. O robô se candidata a todas as vagas com candidatura simplificada desses cargos."},
+    {s:"Busca", id:"modelos_busca", t:"Que tipo de vaga ele deve procurar?", tipo:"multi", ops:["Presencial","Híbrido","Remoto"], ajuda:"Presencial e híbrido: na cidade que você escolher. Remoto: no Brasil inteiro."},
+    {s:"Busca", id:"cidade_busca", t:"Em qual cidade?", tipo:"texto", ph:"Ex.: Ribeirão Preto, São Paulo", ajuda:"Para as vagas presenciais e híbridas.", se:d=>(d.modelos_busca||[]).some(m=>m!=="Remoto")},
+    {s:"Busca", id:"raio_km", t:"Só nessa cidade ou também na região?", tipo:"um", ops:["Só a cidade","Até 15 km","Até 40 km","Até 80 km","Até 160 km"], conv:"raio", ajuda:"\"Só a cidade\" pula vagas de cidades vizinhas.", se:d=>(d.modelos_busca||[]).some(m=>m!=="Remoto")},
+    {s:"Busca", id:"publicadas_em", t:"Vagas publicadas há quanto tempo?", tipo:"um", ops:["Últimas 24 horas","Última semana","Último mês","Qualquer data"], conv:"data"},
+
+    {s:"Currículo", id:"_curriculo", t:"Envie o seu currículo", tipo:"arquivo", ajuda:"Ele vai em todo campo de currículo das candidaturas. O recrutador vê o nome do arquivo, então use algo como Maria_Silva_Curriculo.pdf."},
+
+    {s:"Experiência", id:"empregado_atualmente", t:"Você está trabalhando atualmente?", tipo:"sn"},
+    {s:"Experiência", id:"cargo_atual", t:"Qual é o seu cargo atual (ou o último)?", tipo:"texto", opcional:true},
+    {s:"Experiência", id:"empresa_atual", t:"Em qual empresa?", tipo:"texto", opcional:true},
+    {s:"Experiência", id:"anos_experiencia_total", t:"Quantos anos de experiência profissional você tem?", tipo:"numero"},
+    {s:"Experiência", id:"experiencia_por_skill", t:"Com quais ferramentas você trabalha, e há quantos anos?", tipo:"skills", ajuda:"Ex.: Python 5, Excel 3. Responde perguntas como \"Quantos anos de experiência com Python?\"."},
+
+    {s:"Salário", id:"pretensao_clt_mensal", t:"Qual a sua pretensão salarial mensal no CLT?", tipo:"dinheiro"},
+    {s:"Salário", id:"regimes_aceitos", t:"Quais tipos de contratação você aceita?", tipo:"multi", ops:["CLT","PJ","Estágio","Temporário","Cooperado","Freelancer"]},
+    {s:"Salário", id:"pretensao_pj_mensal", t:"E a pretensão mensal como PJ?", tipo:"dinheiro", se:d=>(d.regimes_aceitos||[]).includes("PJ")},
+    {s:"Salário", id:"pretensao_pj_hora", t:"Quanto você cobra por hora como PJ?", tipo:"dinheiro", opcional:true, se:d=>(d.regimes_aceitos||[]).includes("PJ")},
+    {s:"Salário", id:"possui_cnpj", t:"Você já tem CNPJ ou MEI?", tipo:"sn", se:d=>(d.regimes_aceitos||[]).includes("PJ")},
+    {s:"Salário", id:"regime_preferido", t:"Qual tipo de contratação você prefere?", tipo:"um", ops:d=>d.regimes_aceitos&&d.regimes_aceitos.length?d.regimes_aceitos:["CLT","PJ"]},
+    {s:"Salário", id:"salario_atual_mensal", t:"Quanto você ganha hoje por mês?", tipo:"dinheiro", opcional:true, ajuda:"Só é usado se a vaga perguntar o salário atual."},
+
+    {s:"Trabalho", id:"modelos_aceitos", t:"Que modelo de trabalho você aceita?", tipo:"multi", ops:["Remoto","Híbrido","Presencial"]},
+    {s:"Trabalho", id:"modelo_preferido", t:"E qual você prefere?", tipo:"um", ops:d=>d.modelos_aceitos&&d.modelos_aceitos.length?d.modelos_aceitos:["Remoto","Híbrido","Presencial"]},
+    {s:"Trabalho", id:"aviso_previo_dias", t:"Em quanto tempo você pode começar?", tipo:"um", ops:["Imediato","15 dias","30 dias","45 dias","60 dias","90 dias"], conv:"dias"},
+    {s:"Trabalho", id:"disponivel_mudanca", t:"Você se mudaria de cidade por uma vaga?", tipo:"sn"},
+    {s:"Trabalho", id:"disponivel_viagens", t:"Tem disponibilidade para viajar?", tipo:"sn"},
+    {s:"Trabalho", id:"disponibilidade.fins_de_semana", t:"Pode trabalhar aos fins de semana?", tipo:"sn"},
+    {s:"Trabalho", id:"disponibilidade.noturno", t:"Pode trabalhar no turno da noite?", tipo:"sn"},
+
+    {s:"Formação", id:"escolaridade", t:"Qual é a sua escolaridade?", tipo:"um", ops:ESCOL},
+    {s:"Formação", id:"curso", t:"Qual curso?", tipo:"texto", opcional:true, se:d=>d.escolaridade && !/médio/i.test(d.escolaridade)},
+    {s:"Formação", id:"instituicao", t:"Em qual instituição?", tipo:"texto", opcional:true, se:d=>d.escolaridade && !/médio/i.test(d.escolaridade)},
+    {s:"Formação", id:"cursando", t:"Você está estudando agora?", tipo:"sn"},
+
+    {s:"Idiomas", id:"idiomas.ingles", t:"Qual é o seu nível de inglês?", tipo:"um", ops:NIVEIS},
+    {s:"Idiomas", id:"idiomas.espanhol", t:"E de espanhol?", tipo:"um", ops:NIVEIS},
+
+    {s:"CNH", id:"cnh", t:"Você tem carteira de motorista (CNH)?", tipo:"sn"},
+    {s:"CNH", id:"cnh_categoria", t:"Qual categoria?", tipo:"um", ops:["A","B","AB","C","D","E"], se:d=>d.cnh===true},
+    {s:"CNH", id:"veiculo_proprio", t:"Tem veículo próprio?", tipo:"sn"},
+
+    {s:"Diversidade", id:"pcd", t:"Você é pessoa com deficiência (PCD)?", tipo:"um", ops:["Sim","Não",RECUSA], ajuda:"Opcional. Muitas vagas afirmativas perguntam. Se preferir, escolha \"Prefiro não informar\"."},
+    {s:"Diversidade", id:"raca_cor", t:"Como você se autodeclara (raça/cor)?", tipo:"um", ops:["Branca","Preta","Parda","Amarela","Indígena",RECUSA]},
+    {s:"Diversidade", id:"genero", t:"Qual é o seu gênero?", tipo:"um", ops:["Mulher","Homem","Não binário",RECUSA]},
+
+    {s:"Sobre você", id:"apresentacao", t:"Escreva um resumo curto sobre você.", tipo:"textarea", ajuda:"Usado quando a vaga pede \"Fale sobre você\". 3 ou 4 frases bastam. O agente também usa isso para escrever respostas longas."},
+    {s:"Sobre você", id:"informacoes_extras", t:"Algo mais que o robô deve saber?", tipo:"textarea", opcional:true, ajuda:"Certificações, projetos, cursos. O agente só usa fatos que estão aqui; ele não inventa."},
+
+    {s:"Robôs", id:"max_candidaturas_por_execucao", t:"No máximo quantas candidaturas por vez (por robô)?", tipo:"um", ops:["10","25","50","100"], conv:"int", ajuda:"Começar com poucas ajuda a não chamar a atenção do LinkedIn."},
+    {s:"Robôs", id:"robos_em_paralelo", t:"Quantas candidaturas ao mesmo tempo?", tipo:"um", ops:["1","2","3"], conv:"int", ajuda:"Cada robô abre um Chrome. Mais robôs = mais rápido, mas o LinkedIn pode desconfiar da conta. Recomendado: 1 ou 2."},
+  ];
+  const CONFIG = ["linkedin_email","linkedin_senha","cargos_buscados","modelos_busca","cidade_busca","raio_km","publicadas_em","robos_em_paralelo","max_candidaturas_por_execucao"];
+
+  let d = {}, i = 0, curriculo = "";
+  const $ = id => document.getElementById(id);
+  function el(tag, a, ...f){ const e=document.createElement(tag); for(const[k,v] of Object.entries(a||{})){ if(k==="class")e.className=v; else if(k.startsWith("on"))e.addEventListener(k.slice(2),v); else if(v!=null)e.setAttribute(k,v);} for(const x of f) if(x!=null) e.append(x instanceof Node?x:document.createTextNode(String(x))); return e; }
+
+  function get(id){ const [a,b]=id.split("."); return b ? (d[a]||{})[b] : d[a]; }
+  function set(id,v){ const [a,b]=id.split("."); if(b){ d[a]=Object.assign({}, d[a]||{}); d[a][b]=v; } else d[a]=v; }
+  function visiveis(){ return P.filter(p => !p.se || p.se(d)); }
+
+  let timer;
+  async function salvar(id){
+    const top = id.split(".")[0];
+    const corpo = {}; corpo[top] = d[top];
+    const r = await fetch("/api/perfil",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+    if (r.ok){ $("salvo").classList.add("on"); clearTimeout(timer); timer=setTimeout(()=>$("salvo").classList.remove("on"),1200); }
+    return r.ok;
+  }
+
+  function paraTela(p, v){
+    if (p.tipo==="sn") return v===true ? "Sim" : v===false ? "Não" : "";
+    if (p.conv==="dias") return v===0 ? "Imediato" : (v!=null && v!=="" ? v+" dias" : "");
+    if (p.conv==="int") return v!=null ? String(v) : "";
+    if (p.conv==="raio") return v==null||v==="" ? "" : (Number(v)===0 ? "Só a cidade" : "Até "+v+" km");
+    if (p.conv==="data") return {"24h":"Últimas 24 horas","semana":"Última semana","mes":"Último mês","qualquer":"Qualquer data"}[v] || "";
+    return v;
+  }
+  function daTela(p, v){
+    if (p.tipo==="sn") return v==="Sim" ? true : v==="Não" ? false : null;
+    if (p.conv==="dias") return v==="Imediato" ? 0 : parseInt(v,10);
+    if (p.conv==="int") return parseInt(v,10);
+    if (p.conv==="raio") return v==="Só a cidade" ? 0 : parseInt(String(v).replace(/\D/g,""),10);
+    if (p.conv==="data") return {"Últimas 24 horas":"24h","Última semana":"semana","Último mês":"mes","Qualquer data":"qualquer"}[v];
+    if (p.tipo==="numero"||p.tipo==="dinheiro"){ const n = String(v).replace(/[^\d,]/g,"").replace(",","."); return n===""? null : Number(n); }
+    return v;
+  }
+
+  function render(){
+    const lista = visiveis();
+    if (i >= lista.length) return fim();
+    const p = lista[i];
+    $("secao").textContent = p.s; $("cont").textContent = (i+1)+" de "+lista.length;
+    $("progresso").style.width = Math.round(100*i/lista.length)+"%";
+    const card = $("card"); card.replaceChildren();
+    card.append(el("h2",{},p.t), el("p",{class:"ajuda"}, p.ajuda || (p.opcional ? "Opcional. Pode pular." : "")));
+    let valor = paraTela(p, get(p.id));
+    let ler = () => valor;
+    const erro = el("div",{class:"erro"});
+
+    if (["texto","email","numero","dinheiro","senha"].includes(p.tipo)){
+      const inp = el("input",{type: p.tipo==="senha"?"password": p.tipo==="email"?"email":"text", placeholder:p.ph||(p.tipo==="dinheiro"?"Ex.: 8000":""), inputmode:(p.tipo==="numero"||p.tipo==="dinheiro")?"numeric":null, autocomplete: p.tipo==="senha"?"current-password":"off"});
+      inp.value = valor==null ? "" : valor;
+      if (p.tipo==="dinheiro"){ card.append(el("div",{style:"display:flex;align-items:center;gap:10px"}, el("b",{},"R$"), inp)); } else card.append(inp);
+      ler = () => inp.value.trim();
+      inp.addEventListener("keydown", e=>{ if(e.key==="Enter") proximo(); });
+      setTimeout(()=>inp.focus(), 30);
+    } else if (p.tipo==="textarea"){
+      const t = el("textarea",{}); t.value = valor||""; card.append(t); ler = () => t.value.trim(); setTimeout(()=>t.focus(),30);
+    } else if (p.tipo==="select"){
+      const s = el("select",{}); s.append(el("option",{value:""},"Escolha…"));
+      for (const o of p.ops){ const op=el("option",{value:o},o); if(o===valor) op.selected=true; s.append(op); }
+      card.append(s); ler = () => s.value;
+    } else if (p.tipo==="sn" || p.tipo==="um"){
+      const ops = typeof p.ops==="function" ? p.ops(d) : (p.ops || SN);
+      const box = el("div",{class:"opcoes"});
+      for (const o of ops){
+        const b = el("button",{class:"op"+(o===valor?" sel":""), onclick:()=>{ valor=o; box.querySelectorAll(".op").forEach(x=>x.classList.toggle("sel", x===b)); setTimeout(proximo, 180); }}, o);
+        box.append(b);
+      }
+      card.append(box);
+    } else if (p.tipo==="multi"){
+      let sel = Array.isArray(get(p.id)) ? [...get(p.id)] : [];
+      const box = el("div",{class:"opcoes"});
+      for (const o of p.ops){
+        const b = el("button",{class:"op"+(sel.includes(o)?" sel":""), onclick:()=>{ sel = sel.includes(o) ? sel.filter(x=>x!==o) : [...sel,o]; b.classList.toggle("sel"); }}, o);
+        box.append(b);
+      }
+      card.append(el("p",{class:"ajuda",style:"margin-top:-8px"},"Pode marcar mais de uma."), box);
+      ler = () => sel;
+    } else if (p.tipo==="tags"){
+      let tags = Array.isArray(get(p.id)) ? [...get(p.id)] : [];
+      const lista = el("div",{class:"tags"}); const inp = el("input",{type:"text", placeholder:p.ph});
+      const desenha = () => { lista.replaceChildren(...tags.map(t => el("span",{class:"tag"}, t, el("button",{title:"Remover", onclick:()=>{ tags=tags.filter(x=>x!==t); desenha(); }}, "×")))); };
+      inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); const v=inp.value.trim(); if(v){ if(!tags.includes(v)) tags.push(v); inp.value=""; desenha(); } else proximo(); }});
+      desenha(); card.append(lista, inp); setTimeout(()=>inp.focus(),30);
+      ler = () => { const v=inp.value.trim(); if(v && !tags.includes(v)) tags.push(v); return tags; };
+    } else if (p.tipo==="skills"){
+      const atual = get(p.id) || {};
+      const linhas = el("div",{});
+      const nova = (nome="", anos="") => { const n=el("input",{type:"text",placeholder:"Ferramenta (ex.: Python)"}); n.value=nome; const a=el("input",{type:"text",inputmode:"numeric",placeholder:"Anos"}); a.value=anos; const l=el("div",{class:"linha"}, n, a, el("button",{title:"Remover", onclick:()=>l.remove()},"×")); linhas.append(l); return n; };
+      const ent = Object.entries(atual); if (ent.length) ent.forEach(([k,v])=>nova(k,v)); else { nova(); nova(); nova(); }
+      card.append(linhas, el("button",{class:"mais", onclick:()=>nova().focus()},"+ Adicionar ferramenta"));
+      ler = () => { const o={}; linhas.querySelectorAll(".linha").forEach(l=>{ const [n,a]=l.querySelectorAll("input"); const k=n.value.trim().toLowerCase(); const v=Number(String(a.value).replace(",",".")); if(k && !isNaN(v) && a.value!=="") o[k]=v; }); return o; };
+    } else if (p.tipo==="arquivo"){
+      const inp = el("input",{type:"file", accept:".pdf,.doc,.docx", style:"display:none"});
+      const st = el("div",{class:"ok"}, curriculo ? "✔ Currículo atual: "+curriculo : "");
+      const area = el("div",{class:"arquivo", onclick:()=>inp.click()}, el("b",{},"Clique para escolher o PDF"), el("div",{class:"ajuda",style:"margin:6px 0 0"},"ou arraste o arquivo para cá"));
+      const envia = async f => { const fd=new FormData(); fd.append("arquivo", f); st.textContent="Enviando…"; const r=await fetch("/api/curriculo",{method:"POST",body:fd}); const j=await r.json(); if(j.ok){ curriculo=j.nome; st.textContent="✔ Currículo salvo: "+j.nome; } else { st.textContent=""; erro.textContent=j.erro; } };
+      inp.addEventListener("change", ()=> inp.files[0] && envia(inp.files[0]));
+      area.addEventListener("dragover", e=>{e.preventDefault(); area.style.borderColor="var(--azul)";});
+      area.addEventListener("drop", e=>{e.preventDefault(); e.dataTransfer.files[0] && envia(e.dataTransfer.files[0]);});
+      card.append(area, inp, st);
+      ler = () => undefined;
+    }
+    card.append(erro);
+
+    async function proximo(){
+      const bruto = ler();
+      if (p.tipo !== "arquivo"){
+        const vazio = bruto==null || bruto==="" || (Array.isArray(bruto) && !bruto.length) || (typeof bruto==="object" && !Array.isArray(bruto) && !Object.keys(bruto).length);
+        if (vazio && !p.opcional){ erro.textContent = "Responda para continuar."; return; }
+        if (!vazio){
+          const v = daTela(p, bruto);
+          if ((p.tipo==="numero"||p.tipo==="dinheiro") && (v==null || isNaN(v))){ erro.textContent="Digite só números."; return; }
+          set(p.id, v);
+          if (!(await salvar(p.id))){ erro.textContent="Não consegui salvar. O painel está aberto?"; return; }
+        }
+      } else if (!curriculo) { erro.textContent = "Envie o seu currículo para continuar. Ele vai em toda candidatura."; return; }
+      i++; render();
+    }
+    window.__proximo = proximo;
+    card.append(el("nav",{},
+      i>0 ? el("button",{class:"btn link", onclick:()=>{ i--; render(); }},"← Voltar") : null,
+      el("span",{class:"esp"}),
+      (p.tipo==="arquivo" || !p.opcional && p.tipo!=="sn" && p.tipo!=="um" && p.tipo!=="multi") ? null : el("button",{class:"btn link", onclick:()=>{ i++; render(); }},"Pular"),
+      el("button",{class:"btn pri", onclick:proximo}, i===visiveis().length-1 ? "Concluir" : "Próxima")));
+  }
+
+  function fim(){
+    $("secao").textContent = "Pronto"; $("cont").textContent = ""; $("progresso").style.width = "100%";
+    const card = $("card"); card.replaceChildren();
+    card.append(el("h2",{},"Tudo certo! 🎉"), el("p",{class:"ajuda"},"Suas respostas estão salvas. Confira o resumo e comece. Para mudar algo, clique na resposta."));
+    const r = el("div",{class:"resumo"});
+    visiveis().forEach((p, idx) => {
+      if (p.tipo==="arquivo"){ r.append(el("div",{}, el("span",{},"Currículo"), el("b",{}, el("a",{onclick:()=>{i=idx;render();}}, curriculo || "não enviado")))); return; }
+      let v = paraTela(p, get(p.id));
+      if (p.tipo==="senha") v = v ? "••••••" : "";
+      if (Array.isArray(v)) v = v.join(", ");
+      if (v && typeof v==="object") v = Object.entries(v).map(([k,a])=>k+" "+a).join(", ");
+      r.append(el("div",{}, el("span",{}, p.t.replace(/\?$/,"")), el("b",{}, el("a",{onclick:()=>{i=idx;render();}}, v || "—"))));
+    });
+    card.append(r);
+    const msg = el("div",{class:"erro"});
+    const iniciar = async teste => {
+      const r = await fetch("/api/iniciar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({robos: d.robos_em_paralelo||1, teste})});
+      const j = await r.json(); if (j.ok) location.href = "/"; else msg.textContent = j.erro || "Não consegui iniciar.";
+    };
+    card.append(el("nav",{}, el("button",{class:"btn link", onclick:()=>{i=0;render();}},"Revisar do início"), el("span",{class:"esp"}),
+      el("button",{class:"btn", onclick:()=>iniciar(true)},"Testar sem enviar"),
+      el("button",{class:"btn verde", onclick:()=>iniciar(false)},"Iniciar candidaturas")), msg);
+  }
+
+  fetch("/api/perfil").then(r=>r.json()).then(j=>{
+    d = j.perfil || {};
+    for (const k of CONFIG) if (j.config[k]!=null && j.config[k]!=="") d[k] = j.config[k];
+    curriculo = j.curriculo_nome || "";
+    // Quem já respondeu antes vai direto ao resumo
+    i = j.existe ? visiveis().length : 0;
+    render();
+  });
+})();
+</script>
+</body>
+</html>

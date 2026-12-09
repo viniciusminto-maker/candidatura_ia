@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respostas salvas · Candidatura BR</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --tx:#1c1e21; --tx2:#5f6670; --line:#e3e6ea;
+    --azul:#0a66c2; --azul2:#e8f1fb; --verde:#1f8a4c; --verde2:#e5f5ec;
+    --amarelo:#a86400; --amarelo2:#fff3dc; --verm:#c0392b; --verm2:#fdecea; --roxo:#6b4fbb; --roxo2:#efeafc;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16181c; --card:#1f2228; --tx:#e9eaec; --tx2:#a0a6af; --line:#2f333a;
+      --azul:#5aa2ef; --azul2:#1b2b3d; --verde:#4cc283; --verde2:#173226; --amarelo:#f0b04a; --amarelo2:#3a2c12;
+      --verm:#f07a6e; --verm2:#3b1f1c; --roxo:#a993f0; --roxo2:#2a2340; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+  header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+  .topo{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topo h1{font-size:19px;margin:0;flex:1}
+  .topo a{color:var(--azul);text-decoration:none;font-weight:600}
+  main{max-width:1100px;margin:0 auto;padding:20px}
+  .resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .num{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+  .num b{display:block;font-size:24px} .num span{color:var(--tx2);font-size:13px}
+  .num.ativo{outline:2px solid var(--azul)}
+  .num.pend b{color:var(--verm)} .num.rev b{color:var(--amarelo)}
+  .barra{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .barra input{flex:1;min-width:220px}
+  input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--azul);border-color:transparent}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 14px;cursor:pointer}
+  button.pri{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+  button.del{color:var(--verm)}
+  button:disabled{opacity:.5;cursor:default}
+  .lista{display:flex;flex-direction:column;gap:10px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+  .item.pendente{border-left:4px solid var(--verm)} .item.revisar{border-left:4px solid var(--amarelo)}
+  .perg{font-weight:600;margin-bottom:6px;word-break:break-word}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--tx2);font-size:12.5px}
+  .tag{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+  .t-voce{background:var(--azul2);color:var(--azul)} .t-agente{background:var(--roxo2);color:var(--roxo)}
+  .t-tela{background:var(--verde2);color:var(--verde)} .t-pendente{background:var(--verm2);color:var(--verm)}
+  .t-revisar{background:var(--amarelo2);color:var(--amarelo)}
+  .motivo{color:var(--tx2);font-size:13px;margin-top:6px}
+  .edit{display:flex;flex-direction:column;gap:8px}
+  .edit .acoes{display:flex;gap:8px;justify-content:flex-end}
+  .edit select,.edit input,.edit textarea{width:100%}
+  .vazio{text-align:center;color:var(--tx2);padding:40px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+  .novo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:18px;display:none;gap:10px;flex-wrap:wrap}
+  .novo.aberto{display:flex} .novo input{flex:1;min-width:200px}
+  .aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none}
+  .aviso.on{opacity:1}
+  .ajuda{color:var(--tx2);font-size:13.5px;margin:-4px 0 16px}
+  @media (max-width:760px){ .item{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header><div class="topo">
+  <h1>Respostas salvas</h1>
+  <span id="atualizado" class="meta"></span>
+  <a href="/">← Início</a>
+</div></header>
+
+<main>
+  <p class="ajuda">Toda pergunta nova que o robô responde, seja por você ou pelo agente, vira a <b>resposta padrão</b> para as próximas vagas.
+  Altere aqui quando precisar. Respostas editadas nesta tela nunca são trocadas pelo agente.
+  As <b>pendentes</b> são perguntas que o robô não soube responder sozinho: responda e as próximas vagas já saem com a sua resposta.
+  A lista se atualiza sozinha enquanto os robôs rodam.</p>
+
+  <div class="resumo" id="resumo"></div>
+
+  <div class="barra">
+    <input id="busca" type="search" placeholder="Buscar pergunta ou resposta…">
+    <button id="btnNovo">+ Nova resposta</button>
+  </div>
+
+  <div class="novo" id="novo">
+    <input id="novoPerg" placeholder="Pergunta (como aparece no formulário)">
+    <input id="novoResp" placeholder="Resposta padrão">
+    <button class="pri" id="novoSalvar">Salvar</button>
+  </div>
+
+  <div class="lista" id="lista"></div>
+</main>
+<div class="aviso" id="aviso"></div>
+
+<script>
+(function(){
+  const ORIGEM = {voce:"Você", agente:"Agente", tela:"Editada por você", pendente:"Pendente"};
+  const FILTROS = [
+    {id:"todas",    nome:"Todas",            f:()=>true},
+    {id:"pendente", nome:"Pendentes",        f:i=>i.origem==="pendente", cls:"pend"},
+    {id:"revisar",  nome:"Para revisar",     f:i=>i.revisar && i.origem==="agente", cls:"rev"},
+    {id:"agente",   nome:"Do agente",        f:i=>i.origem==="agente"},
+    {id:"voce",     nome:"Suas",             f:i=>i.origem==="voce"||i.origem==="tela"},
+  ];
+  let itens = [], filtro = "todas", editando = false;
+  const $ = id => document.getElementById(id);
+
+  function el(tag, attrs, ...filhos){
+    const e = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs||{})){
+      if (k==="class") e.className=v; else if (k.startsWith("on")) e.addEventListener(k.slice(2),v);
+      else if (v!==undefined && v!==null) e.setAttribute(k,v);
+    }
+    for (const f of filhos) if (f!==null && f!==undefined) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
+    return e;
+  }
+  function aviso(txt){ const a=$("aviso"); a.textContent=txt; a.classList.add("on"); setTimeout(()=>a.classList.remove("on"),2200); }
+  function data(s){ if(!s) return ""; const d=new Date(s); return isNaN(d)? s : d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}); }
+
+  async function api(url, corpo){
+    const r = await fetch(url, corpo ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(corpo)} : undefined);
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.erro || ("Erro " + r.status));
+    return j;
+  }
+
+  async function carregar(){
+    if (editando) return;
+    try { itens = await api("/api/respostas"); render(); $("atualizado").textContent = "Atualizado " + new Date().toLocaleTimeString("pt-BR"); }
+    catch(e){ $("atualizado").textContent = "Sem conexão com o painel"; }
+  }
+
+  function render(){
+    const r = $("resumo"); r.replaceChildren();
+    for (const f of FILTROS){
+      r.append(el("button", {class:"num "+(f.cls||"")+(filtro===f.id?" ativo":""), onclick:()=>{filtro=f.id; render();}},
+        el("b", {}, itens.filter(f.f).length), el("span", {}, f.nome)));
+    }
+    const q = $("busca").value.trim().toLowerCase();
+    const f = FILTROS.find(x=>x.id===filtro).f;
+    const vis = itens.filter(f).filter(i => !q || (i.pergunta+" "+(i.resposta||"")).toLowerCase().includes(q))
+      .sort((a,b)=> (b.origem==="pendente") - (a.origem==="pendente") || (b.revisar?1:0) - (a.revisar?1:0));
+    const l = $("lista"); l.replaceChildren();
+    if (!vis.length){ l.append(el("div",{class:"vazio"}, itens.length ? "Nada neste filtro." : "Ainda não há respostas salvas. Elas aparecem aqui assim que o robô responder a primeira pergunta nova.")); return; }
+    for (const i of vis) l.append(linha(i));
+  }
+
+  function campo(i){
+    const ops = (i.opcoes||[]).filter(o => o && !/^(select an option|selecione)/i.test(o));
+    if (ops.length){
+      const s = el("select", {});
+      if (!ops.includes(i.resposta)) s.append(el("option", {value:""}, i.resposta ? "(atual: "+i.resposta+")" : "Escolha…"));
+      for (const o of ops) { const op = el("option", {value:o}, o); if (o===i.resposta) op.selected = true; s.append(op); }
+      return s;
+    }
+    if (i.tipo_campo === "textarea") return el("textarea", {rows:"4"}, i.resposta||"");
+    const inp = el("input", {type:"text", placeholder: i.origem==="pendente" ? "Sua resposta" : ""});
+    inp.value = i.resposta || ""; return inp;
+  }
+
+  function linha(i){
+    const cls = "item" + (i.origem==="pendente" ? " pendente" : (i.revisar && i.origem==="agente" ? " revisar" : ""));
+    const entrada = campo(i);
+    entrada.addEventListener("focus", ()=>editando=true);
+    entrada.addEventListener("blur", ()=>setTimeout(()=>editando=false, 300));
+    const salvar = el("button", {class:"pri", onclick: async ()=>{
+      const v = (entrada.value||"").trim();
+      if (!v){ aviso("Escreva uma resposta (ou use Excluir)."); return; }
+      salvar.disabled = true;
+      try { await api("/api/respostas/editar", {chave:i.chave, resposta:v}); editando=false; aviso("Resposta salva como padrão"); await carregar(); }
+      catch(e){ aviso(e.message); salvar.disabled=false; }
+    }}, i.origem==="pendente" ? "Responder" : "Salvar");
+    entrada.addEventListener("keydown", e=>{ if(e.key==="Enter" && entrada.tagName!=="TEXTAREA") salvar.click(); });
+    const excluir = el("button", {class:"del", onclick: async ()=>{
+      if (!confirm("Excluir esta resposta? Na próxima vez, o robô vai responder de novo pelo perfil ou pelo agente.")) return;
+      try { await api("/api/respostas/remover", {chave:i.chave}); aviso("Excluída"); editando=false; await carregar(); }
+      catch(e){ aviso(e.message); }
+    }}, "Excluir");
+
+    const meta = el("div", {class:"meta"},
+      el("span", {class:"tag t-"+i.origem}, ORIGEM[i.origem]||i.origem),
+      (i.revisar && i.origem==="agente") ? el("span", {class:"tag t-revisar"}, "Revisar") : null,
+      i.usos ? el("span", {}, "usada "+i.usos+"×") : null,
+      el("span", {}, "· "+data(i.atualizado_em)));
+    return el("div", {class:cls},
+      el("div", {}, el("div",{class:"perg"}, i.pergunta), meta, i.motivo ? el("div",{class:"motivo"}, i.motivo) : null),
+      el("div", {class:"edit"}, entrada, el("div",{class:"acoes"}, excluir, salvar)));
+  }
+
+  $("busca").addEventListener("input", render);
+  $("btnNovo").addEventListener("click", ()=>{ $("novo").classList.toggle("aberto"); $("novoPerg").focus(); });
+  $("novoSalvar").addEventListener("click", async ()=>{
+    try { await api("/api/respostas/novo", {pergunta:$("novoPerg").value, resposta:$("novoResp").value});
+      $("novoPerg").value=""; $("novoResp").value=""; $("novo").classList.remove("aberto"); aviso("Resposta adicionada"); await carregar(); }
+    catch(e){ aviso(e.message); }
+  });
+  carregar();
+  setInterval(carregar, 10000);
+})();
+</script>
+</body>
+</html>

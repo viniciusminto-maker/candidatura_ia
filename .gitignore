@@ -1,0 +1,5 @@
+# Dados pessoais (senha, perfil, currículo, histórico) - NUNCA subir
+dados/
+.venv/
+__pycache__/
+*.pyc

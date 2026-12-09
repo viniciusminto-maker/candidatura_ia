@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candidatura BR</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--tx:#1c1e21;--tx2:#5f6670;--line:#e3e6ea;--azul:#0a66c2;--azul2:#e8f1fb;--verde:#1f8a4c;--verde2:#e5f5ec;--amar:#a86400;--amar2:#fff3dc;--verm:#c0392b;--verm2:#fdecea;--log:#0f1115;--logtx:#d7dae0}
+  @media (prefers-color-scheme: dark){:root{--bg:#16181c;--card:#1f2228;--tx:#e9eaec;--tx2:#a0a6af;--line:#2f333a;--azul:#5aa2ef;--azul2:#1b2b3d;--verde:#4cc283;--verde2:#173226;--amar:#f0b04a;--amar2:#3a2c12;--verm:#f07a6e;--verm2:#3b1f1c;--log:#0b0c0f}}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+  header{background:var(--card);border-bottom:1px solid var(--line)}
+  .topo{max-width:1040px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .topo h1{font-size:20px;margin:0;flex:1}
+  .topo a{color:var(--azul);text-decoration:none;font-weight:600}
+  main{max-width:1040px;margin:0 auto;padding:24px 20px 50px;display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+  h2{font-size:16px;margin:0 0 14px}
+  .check{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg)}
+  .ic{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+  .ic.ok{background:var(--verde)} .ic.no{background:var(--verm)} .ic.av{background:var(--amar)}
+  .item b{display:block;font-size:14px} .item span{color:var(--tx2);font-size:13px} .item a{color:var(--azul)}
+  .acao{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:600;border-radius:12px;padding:14px 24px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
+  .btn.verde{background:var(--verde);border-color:var(--verde);color:#fff}
+  .btn.verm{background:var(--verm);border-color:var(--verm);color:#fff}
+  .btn:disabled{opacity:.45;cursor:default}
+  .robos{display:flex;align-items:center;gap:8px;color:var(--tx2)}
+  .robos select{font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--tx)}
+  .estado{display:flex;align-items:center;gap:8px;font-weight:600;margin-left:auto}
+  .ponto{width:10px;height:10px;border-radius:50%;background:var(--tx2)} .ponto.on{background:var(--verde);box-shadow:0 0 0 4px var(--verde2);animation:pulsa 1.6s infinite}
+  @keyframes pulsa{50%{box-shadow:0 0 0 7px transparent}}
+  .busca{color:var(--tx2);font-size:14px;margin:12px 0 0}
+  .busca b{color:var(--tx)}
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;display:block}
+  .num b{display:block;font-size:28px;line-height:1.2} .num span{color:var(--tx2);font-size:13px}
+  .num.pend b{color:var(--verm)} .num.rev b{color:var(--amar)} .num.env b{color:var(--verde)}
+  a.num:hover{border-color:var(--azul)}
+  pre{background:var(--log);color:var(--logtx);border-radius:12px;padding:14px;margin:0;height:320px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+  .aviso{background:var(--amar2);color:var(--amar);border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+  .msg{color:var(--verm);font-size:14px;margin:10px 0 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+  th{color:var(--tx2);font-weight:600;border-top:0}
+  td a{color:var(--azul);text-decoration:none}
+  .st{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .st.enviada{background:var(--verde2);color:var(--verde)} .st.pulada,.st.falhou{background:var(--verm2);color:var(--verm)}
+  .st.teste{background:var(--azul2);color:var(--azul)} .st.outro{background:var(--bg);color:var(--tx2)}
+  .vazio{color:var(--tx2);text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="topo">
+  <h1>Candidatura BR</h1>
+  <span id="pessoaBox" style="display:none;align-items:center;gap:8px">
+    <span style="color:var(--tx2)">Pessoa:</span>
+    <select id="pessoa" style="font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);font-weight:600"></select>
+    <button class="btn" id="btnNovaPessoa" style="font-size:14px;padding:8px 14px">➕ Nova pessoa</button>
+  </span>
+  <a href="/perfil">Meu perfil</a>
+  <a href="/respostas">Respostas salvas</a>
+  <a id="linkRel" href="#" style="display:none" target="_blank">Último relatório</a>
+</div></header>
+
+<main>
+  <section class="card" id="cardCheck">
+    <h2>Antes de começar</h2>
+    <div class="check" id="check"></div>
+  </section>
+
+  <section class="card">
+    <div class="acao">
+      <button class="btn verde" id="btnIniciar">▶ Iniciar candidaturas</button>
+      <button class="btn" id="btnTeste" title="Preenche tudo e não envia">Testar sem enviar</button>
+      <button class="btn verm" id="btnParar" style="display:none">■ Parar</button>
+      <label class="robos">Robôs ao mesmo tempo
+        <select id="robos"><option>1</option><option>2</option><option>3</option></select></label>
+      <span class="estado"><span class="ponto" id="ponto"></span><span id="estado">Parado</span></span>
+    </div>
+    <div class="acao" id="limparBox" style="margin-top:12px">
+      <select id="limparModo" style="font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--tx)">
+        <option value="execucao">Preparar nova execução (apaga logs e relatórios)</option>
+        <option value="historico">Nova execução + zerar histórico</option>
+        <option value="respostas">Zerar respostas salvas</option>
+        <option value="pessoa">Apagar TODOS os dados desta pessoa (perfil, login, currículo, histórico)</option>
+      </select>
+      <button class="btn" id="btnLimpar" style="font-size:15px;padding:10px 18px">🧹 Limpar dados</button>
+
+    </div>
+    <p class="busca" id="busca"></p>
+    <p class="busca">Currículo: <b id="cvNome">—</b> · <a href="#" id="cvTrocar" style="color:var(--azul);font-weight:600">enviar outro</a>
+      <input type="file" id="cvArquivo" accept=".pdf,.doc,.docx" style="display:none"></p>
+    <p class="msg" id="msg"></p>
+    <p class="aviso" id="avisoRobos" style="display:none">Vários robôs usam a mesma conta do LinkedIn ao mesmo tempo. Isso é fácil de detectar e pode levar a restrição da conta.</p>
+  </section>
+
+  <section class="nums">
+    <div class="num env"><b id="nEnv">–</b><span>Candidaturas enviadas (total)</span></div>
+    <a class="num pend" href="/respostas"><b id="nPend">–</b><span>Perguntas esperando você</span></a>
+    <a class="num rev" href="/respostas"><b id="nRev">–</b><span>Respostas do agente para revisar</span></a>
+    <a class="num" href="/respostas"><b id="nResp">–</b><span>Respostas salvas</span></a>
+  </section>
+
+  <section class="card">
+    <h2>O que os robôs estão fazendo</h2>
+    <pre id="log">Quando você iniciar, o andamento aparece aqui.</pre>
+  </section>
+
+  <section class="card">
+    <h2>Últimas candidaturas</h2>
+    <div id="hist"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let rodando = false, prontoParaIniciar = false;
+  function el(tag, a, ...f){ const e=document.createElement(tag); for(const[k,v] of Object.entries(a||{})){ if(k==="class")e.className=v; else if(v!=null)e.setAttribute(k,v);} for(const x of f) if(x!=null) e.append(x instanceof Node?x:document.createTextNode(String(x))); return e; }
+
+  function item(ok, titulo, txt, link){
+    const s = el("span",{}, txt+" "); if (link) s.append(el("a",{href:link[1]}, link[0]));
+    return el("div",{class:"item"}, el("span",{class:"ic "+(ok===true?"ok":ok==="aviso"?"av":"no")}, ok===true?"✓":"!"), el("div",{}, el("b",{},titulo), s));
+  }
+
+  async function resumo(){
+    try{
+      const r = await (await fetch("/api/resumo")).json();
+      const b = r.busca || {};
+      $("check").replaceChildren(
+        item(r.perfil_ok, "Perfil", r.perfil_ok ? "Respondido." : "Falta responder.", ["Abrir", "/perfil"]),
+        item(r.login_ok, "Login do LinkedIn", r.login_ok ? "Configurado." : "Falta o e-mail e a senha.", r.login_ok ? null : ["Informar", "/perfil"]),
+        item(r.busca_ok, "Busca", r.busca_ok ? (b.cargos||[]).length + " cargo(s)." : "Escolha os cargos.", r.busca_ok ? null : ["Escolher", "/perfil"]),
+        item(r.curriculo ? true : "aviso", "Currículo", r.curriculo ? r.curriculo : "Não enviado (usa o último do LinkedIn).", r.curriculo ? null : ["Enviar", "/perfil"]),
+        item(r.ollama==="pronto" ? true : "aviso", "Agente Ollama", r.ollama==="pronto" ? "Ligado e pronto." : r.ollama==="sem_modelo" ? "Falta baixar o modelo: feche e abra o ABRIR CANDIDATURA BR." : "Desligado: abra pelo ABRIR CANDIDATURA BR.")
+      );
+      const partes = [];
+      if ((b.cargos||[]).length) partes.push("Cargos: " + b.cargos.join(", "));
+      const m = b.modelos || [];
+      if (m.some(x=>x!=="Remoto") && b.cidade) partes.push(m.filter(x=>x!=="Remoto").join(" e ") + " em " + b.cidade + (Number(b.raio_km) ? " (até " + b.raio_km + " km)" : " (só a cidade)"));
+      if (m.includes("Remoto")) partes.push("Remoto no Brasil inteiro");
+      $("busca").replaceChildren(...partes.flatMap((p,i)=>[i?" · ":"", el("b",{},p)]));
+      $("cvNome").textContent = r.curriculo || "não enviado";
+      $("nEnv").textContent = r.enviadas; $("nPend").textContent = r.pendentes; $("nRev").textContent = r.revisar; $("nResp").textContent = r.respostas;
+      if (r.ultimo_relatorio){ $("linkRel").style.display=""; $("linkRel").href = "/relatorios/" + encodeURIComponent(r.ultimo_relatorio); }
+      if (!$("robos").dataset.mexido) $("robos").value = String(Math.min(3, r.robos_em_paralelo || 1));
+      prontoParaIniciar = !(r.falta||[]).length;
+      $("cardCheck").style.display = (prontoParaIniciar && r.curriculo && r.ollama==="pronto") ? "none" : "";
+      if (!prontoParaIniciar && !rodando) $("msg").textContent = "Falta: " + r.falta.join("; ") + ".";
+      else if ($("msg").textContent.startsWith("Falta")) $("msg").textContent = "";
+      atualizaBotoes();
+    }catch(e){}
+  }
+
+  async function historico(){
+    try{
+      const h = await (await fetch("/api/historico")).json();
+      if (!h.length){ $("hist").replaceChildren(el("div",{class:"vazio"},"Nenhuma candidatura ainda.")); return; }
+      const t = el("table",{}, el("tr",{}, el("th",{},"Quando"), el("th",{},"Vaga"), el("th",{},"Empresa"), el("th",{},"Local"), el("th",{},"Status")));
+      for (const x of h.slice(0,30)){
+        const cls = x.status==="enviada"?"enviada":x.status.startsWith("teste")?"teste":(x.status==="pulada"||x.status==="falhou")?x.status:"outro";
+        t.append(el("tr",{}, el("td",{}, x.data), el("td",{}, el("a",{href:x.link,target:"_blank",rel:"noopener"}, x.titulo||"(vaga)")), el("td",{}, x.empresa), el("td",{}, x.local),
+          el("td",{title:x.detalhe||""}, el("span",{class:"st "+cls}, x.status))));
+      }
+      $("hist").replaceChildren(t);
+    }catch(e){}
+  }
+
+  function atualizaBotoes(){
+    $("btnIniciar").style.display = rodando ? "none" : ""; $("btnTeste").style.display = rodando ? "none" : "";
+    $("btnParar").style.display = rodando ? "" : "none";
+    $("btnIniciar").disabled = $("btnTeste").disabled = !prontoParaIniciar;
+    $("robos").disabled = rodando;
+    $("btnLimpar").disabled = rodando;
+    $("pessoa").disabled = rodando; $("btnNovaPessoa").disabled = rodando;
+    $("ponto").classList.toggle("on", rodando);
+    $("avisoRobos").style.display = Number($("robos").value) > 1 ? "" : "none";
+  }
+
+  async function status(){
+    try{
+      const s = await (await fetch("/api/status")).json();
+      const antes = rodando; rodando = !!s.rodando;
+      $("estado").textContent = s.parando ? "Parando (terminando a vaga atual)…" : rodando ? (s.teste ? "Rodando (teste)" : "Rodando") : "Parado";
+      if (s.log){ const pre=$("log"); const fim = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30; pre.textContent = s.log; if (fim) pre.scrollTop = pre.scrollHeight; }
+      if (antes !== rodando){ atualizaBotoes(); resumo(); historico(); }
+    }catch(e){}
+  }
+
+  async function iniciar(teste){
+    $("msg").textContent = "";
+    const r = await (await fetch("/api/iniciar", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({robos: Number($("robos").value), teste})})).json();
+    if (r.ok){ $("log").textContent = (teste ? "Modo teste: preenche e não envia.\n" : "") + "Abrindo " + r.robos + " robô(s)...\n" + (r.buscas||[]).map(b=>"  • "+b).join("\n"); rodando = true; atualizaBotoes(); }
+    else $("msg").textContent = r.erro || "Não consegui iniciar.";
+  }
+
+  $("cvTrocar").addEventListener("click", e => { e.preventDefault(); $("cvArquivo").click(); });
+  $("cvArquivo").addEventListener("change", async () => {
+    const f = $("cvArquivo").files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("arquivo", f);
+    const j = await (await fetch("/api/curriculo", {method:"POST", body: fd})).json();
+    $("msg").textContent = j.ok ? "" : j.erro; resumo();
+  });
+  $("btnLimpar").addEventListener("click", async () => {
+    const modo = $("limparModo").value;
+    const txt = {execucao:"Apagar logs, relatórios e travas da rodada anterior? (perfil, login, currículo, respostas e histórico ficam)",
+                 historico:"Apagar logs, relatórios E o histórico de candidaturas? O robô volta a tentar vagas que falharam.",
+                 respostas:"Apagar TODAS as respostas salvas? O robô vai responder tudo de novo pelo perfil.",
+                 pessoa:"Apagar TODOS os dados desta pessoa (perfil, login do LinkedIn, currículo, respostas e histórico) para começar com outra pessoa? Isso não tem volta."}[modo];
+    if (!confirm(txt)) return;
+    const r = await (await fetch("/api/limpar", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({modo})})).json();
+    if (r.ok && modo === "pessoa") { if (r.aviso) alert(r.aviso); location.href = "/perfil"; return; }
+    $("msg").textContent = r.ok ? ("Limpo: " + r.limpo.join(", ") + ".") : r.erro;
+    $("log").textContent = "Pronto para uma nova execução.";
+    resumo(); historico();
+  });
+  async function carregarPessoas(){
+    try{
+      const r = await (await fetch("/api/pessoas")).json();
+      if (r.fixo) return;
+      $("pessoaBox").style.display = "inline-flex";
+      $("pessoa").replaceChildren(...r.pessoas.map(p => { const o = el("option", {value:p.id}, p.nome); if (p.id === r.ativa) o.selected = true; return o; }));
+    }catch(e){}
+  }
+  $("pessoa").addEventListener("change", async () => {
+    const r = await (await fetch("/api/pessoas/ativar", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id: $("pessoa").value})})).json();
+    if (!r.ok){ alert(r.erro); carregarPessoas(); return; }
+    location.reload();
+  });
+  $("btnNovaPessoa").addEventListener("click", async () => {
+    const nome = prompt("Nome da nova pessoa:");
+    if (!nome || !nome.trim()) return;
+    const r = await (await fetch("/api/pessoas/nova", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome})})).json();
+    if (!r.ok){ alert(r.erro); return; }
+    location.href = "/perfil";
+  });
+  carregarPessoas();
+  $("btnIniciar").addEventListener("click", () => iniciar(false));
+  $("btnTeste").addEventListener("click", () => iniciar(true));
+  $("btnParar").addEventListener("click", async () => { await fetch("/api/parar", {method:"POST"}); status(); });
+  $("robos").addEventListener("change", () => { $("robos").dataset.mexido = "1"; atualizaBotoes(); });
+
+  resumo(); status(); historico();
+  setInterval(status, 2500); setInterval(resumo, 10000); setInterval(historico, 15000);
+})();
+</script>
+</body>
+</html>
