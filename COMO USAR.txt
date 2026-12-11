@@ -1,17 +1,20 @@
 CANDIDATURA BR - COMO USAR
 ==========================
 
-1. Dê dois cliques em  "ABRIR CANDIDATURA BR".
-   (Na primeira vez ele instala tudo sozinho e cria o atalho "Candidatura BR" na sua Área de Trabalho.
-    Das próximas vezes, é só usar o atalho.)
+1. Dê dois cliques em "ABRIR CANDIDATURA BR".
+   Na primeira vez, ele instala tudo sozinho e cria o atalho "Candidatura BR" na sua Área de Trabalho.
+   Das próximas vezes, é só usar o atalho.
 
-2. O navegador abre com perguntas simples. Responda e envie o seu currículo.
+2. O navegador abre com perguntas simples. Responda a elas e envie o seu currículo.
 
 3. Clique em "Testar sem enviar" para ver como fica, sem mandar nada.
 
 4. Gostou? Clique em "Iniciar candidaturas".
 
-Deixe a janela azul aberta enquanto usa. Fechou a janela, fechou tudo.
+Deixe a janela azul aberta enquanto usa o app. Se você fechar essa janela, tudo fecha junto.
 
-Perguntas que o robô não souber responder aparecem em "Respostas salvas".
-Responda lá e ele usa a sua resposta nas próximas vagas.
+As perguntas que o robô não souber responder aparecem em "Respostas salvas".
+Responda a elas lá, e ele vai usar a sua resposta nas próximas vagas.
+
+Para usar o app com outra pessoa, clique em "Nova pessoa" no painel. Nada é apagado.
+Para limpar os dados de uma execução, use o botão "Limpar dados" no painel ou o arquivo "LIMPAR DADOS".
